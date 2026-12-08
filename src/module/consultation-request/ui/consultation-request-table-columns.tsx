@@ -25,6 +25,7 @@ const STATUS_COLOR_MAP: Record<
   accepted: 'success',
   rejected: 'error',
   expired: 'default',
+  cancelled: 'default',
 };
 
 interface Props {
@@ -53,16 +54,11 @@ export const consultationRequestTableColumns = ({
     width: 160,
   },
   {
-    field: 'category_title_uz',
-    headerName: t('category'),
-    flex: 1,
-    minWidth: 130,
-  },
-  {
-    field: 'service_title_uz',
-    headerName: t('service'),
-    flex: 1,
-    minWidth: 130,
+    // The client's own words: new requests have no category/service, the operator reads this
+    field: 'description',
+    headerName: t('description'),
+    flex: 2,
+    minWidth: 220,
   },
   {
     field: 'status',

@@ -25,6 +25,7 @@
     "status_accepted": "Qabul qilingan",
     "status_rejected": "Rad etilgan",
     "status_expired": "Muddati o'tgan",
+    "status_cancelled": "Mijoz bekor qildi",
     "tab_all": "Barchasi",
     "tab_new": "Yangi",
     "tab_reviewed": "Ko'rib chiqilgan",
@@ -33,6 +34,7 @@
     "tab_accepted": "Qabul qilingan",
     "tab_expired": "Muddati o'tgan",
     "tab_rejected": "Rad etilgan",
+    "tab_cancelled": "Bekor qilingan",
     "invoice_info": "Hisob-faktura",
     "amount": "Summa",
     "amount_error": "Summani to'g'ri kiriting (0 dan katta butun son)",
@@ -46,5 +48,5 @@
     "send": "Yuborish",
     "expired_notice": "To'lov muddati o'tgan. Yangi hisob-faktura yuborishingiz mumkin.",
     "accepted_notice": "Mijoz to'lovni amalga oshirdi. So'rov qabul qilindi.",
-    "invoiced_notice": "Hisob-faktura yuborildi. Mijoz to'lovni amalga oshirishini kutmoqdamiz (10 daqiqa)."
+    "invoiced_notice": "Hisob-faktura yuborildi. Mijoz to'lovni amalga oshirishini kutmoqdamiz (30 daqiqa)."
 }

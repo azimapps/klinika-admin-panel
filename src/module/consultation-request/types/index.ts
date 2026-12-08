@@ -7,7 +7,8 @@ export type ConsultationRequestStatusName =
   | 'invoiced'
   | 'accepted'
   | 'rejected'
-  | 'expired';
+  | 'expired'
+  | 'cancelled';
 
 export interface IInvoice {
   amount: number;
@@ -26,14 +27,9 @@ export interface IConsultationRequest {
   client_id: number;
   client_name: string;
   client_phone: string;
-  category_id: number;
-  category_title_uz: string;
-  category_title_ru: string;
-  category_title_en: string;
-  service_id: number;
-  service_title_uz: string;
-  service_title_ru: string;
-  service_title_en: string;
+  // null when the client only described the problem (operator picks the doctor)
+  category: { id: number; title_uz: string; title_ru: string; title_en: string } | null;
+  service: { id: number; title_uz: string; title_ru: string; title_en: string; price: number } | null;
   description: string;
   files: string[];
   status: ConsultationRequestStatusRaw;
@@ -42,11 +38,23 @@ export interface IConsultationRequest {
   created_at: string;
 }
 
+// Backend status codes -> this panel's names (backend names differ, e.g. 0 is "sent")
+const STATUS_BY_CODE: Record<number, ConsultationRequestStatusName> = {
+  0: 'new',
+  1: 'reviewed',
+  2: 'invoiced',
+  3: 'accepted',
+  [-1]: 'rejected',
+  [-2]: 'expired',
+  [-3]: 'cancelled',
+};
+
 // Helper to extract status name string from whatever format the API returns
 export function getStatusName(status: ConsultationRequestStatusRaw): ConsultationRequestStatusName {
   if (typeof status === 'string') return status as ConsultationRequestStatusName;
   if (typeof status === 'object' && status !== null) {
     const obj = status as Record<string, any>;
+    if (typeof obj.code === 'number' && STATUS_BY_CODE[obj.code]) return STATUS_BY_CODE[obj.code];
     return (obj.name || obj.value || obj.status || 'new') as ConsultationRequestStatusName;
   }
   return 'new';

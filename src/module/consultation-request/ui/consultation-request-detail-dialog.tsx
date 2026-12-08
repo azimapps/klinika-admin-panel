@@ -38,6 +38,7 @@ const STATUS_COLOR_MAP: Record<
   accepted: 'success',
   rejected: 'error',
   expired: 'default',
+  cancelled: 'default',
 };
 
 interface Props {
@@ -125,15 +126,17 @@ export function ConsultationRequestDetailDialog({
             </Link>
           </Box>
 
-          {/* Category & Service */}
-          <Box>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              {t('category')} / {t('service')}
-            </Typography>
-            <Typography variant="body2">
-              {request.category_title_uz} &bull; {request.service_title_uz}
-            </Typography>
-          </Box>
+          {/* Category & Service: only older requests have them */}
+          {(request.category || request.service) && (
+            <Box>
+              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                {t('category')} / {t('service')}
+              </Typography>
+              <Typography variant="body2">
+                {request.category?.title_uz || '—'} &bull; {request.service?.title_uz || '—'}
+              </Typography>
+            </Box>
+          )}
 
           {/* Description */}
           <Box>

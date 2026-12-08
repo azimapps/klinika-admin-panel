@@ -26,20 +26,23 @@ import type { IConsultationRequest } from '../types';
 
 // ----------------------------------------------------------------------
 
+const ALL = -99; // tab value for "no filter"; -3 is the cancelled status
+
 const STATUS_TABS = [
-  { value: -3, label: 'all' },
+  { value: ALL, label: 'all' },
   { value: 0, label: 'new' },
   { value: 1, label: 'reviewed' },
   { value: 2, label: 'sent' },
   { value: 3, label: 'accepted' },
   { value: -2, label: 'expired' },
   { value: -1, label: 'rejected' },
+  { value: -3, label: 'cancelled' },
 ];
 
 export function ConsultationRequestListView() {
   const { t } = useTranslate('consultation-request');
 
-  const [statusFilter, setStatusFilter] = useState(-3);
+  const [statusFilter, setStatusFilter] = useState(ALL);
   const [params, setParams] = useState({
     page: 1,
     per_page: 20,
@@ -47,7 +50,7 @@ export function ConsultationRequestListView() {
 
   const queryParams = {
     ...params,
-    ...(statusFilter !== -3 && { status: statusFilter }),
+    ...(statusFilter !== ALL && { status: statusFilter }),
   };
 
   const { data, isLoading } = useGetConsultationRequests(queryParams);
