@@ -61,6 +61,12 @@ export const consultationRequestTableColumns = ({
     minWidth: 220,
   },
   {
+    field: 'doctor',
+    headerName: t('doctor'),
+    width: 180,
+    valueGetter: (_value, row) => row.doctor?.fullname_uz || '—',
+  },
+  {
     field: 'status',
     headerName: t('status'),
     width: 150,

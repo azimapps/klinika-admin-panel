@@ -30,6 +30,8 @@ export interface IConsultationRequest {
   // null when the client only described the problem (operator picks the doctor)
   category: { id: number; title_uz: string; title_ru: string; title_en: string } | null;
   service: { id: number; title_uz: string; title_ru: string; title_en: string; price: number } | null;
+  // picked by the client on a doctor's page, or assigned by the operator with the invoice
+  doctor: { id: number; fullname_uz: string; fullname_ru: string; fullname_en: string; avatar: string | null } | null;
   description: string;
   files: string[];
   status: ConsultationRequestStatusRaw;

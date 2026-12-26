@@ -85,9 +85,9 @@ export function ConsultationRequestListView() {
   );
 
   const handleSendInvoice = useCallback(
-    async (id: number, amount: number) => {
+    async (id: number, amount: number, doctorId: number | null) => {
       try {
-        await sendInvoice({ id, amount });
+        await sendInvoice({ id, amount, doctorId });
         handleCloseDetail();
       } catch (error) {
         console.error(error);

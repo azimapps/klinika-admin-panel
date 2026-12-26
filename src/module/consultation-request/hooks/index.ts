@@ -77,10 +77,10 @@ export function useSendInvoice() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, amount }: { id: number; amount: number }) => {
+    mutationFn: async ({ id, amount, doctorId }: { id: number; amount: number; doctorId: number | null }) => {
       const res = await axiosInstance.post<ISendInvoiceResponse>(
         endpoints.consultationRequest.invoice(id.toString()),
-        { amount }
+        { amount, doctor_id: doctorId }
       );
       return res.data;
     },

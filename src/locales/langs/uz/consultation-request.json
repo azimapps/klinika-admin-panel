@@ -48,5 +48,6 @@
     "send": "Yuborish",
     "expired_notice": "To'lov muddati o'tgan. Yangi hisob-faktura yuborishingiz mumkin.",
     "accepted_notice": "Mijoz to'lovni amalga oshirdi. So'rov qabul qilindi.",
-    "invoiced_notice": "Hisob-faktura yuborildi. Mijoz to'lovni amalga oshirishini kutmoqdamiz (30 daqiqa)."
+    "invoiced_notice": "Hisob-faktura yuborildi. Mijoz to'lovni amalga oshirishini kutmoqdamiz (30 daqiqa).",
+    "doctor": "Shifokor"
 }

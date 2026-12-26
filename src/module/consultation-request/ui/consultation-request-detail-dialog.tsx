@@ -11,6 +11,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import LoadingButton from '@mui/lab/LoadingButton';
 import DialogTitle from '@mui/material/DialogTitle';
+import Autocomplete from '@mui/material/Autocomplete';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -20,6 +21,8 @@ import { fDateTime } from 'src/utils/format-time';
 import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
+
+import { useGetDoctors } from 'src/module/doctor/hooks';
 
 import { getStatusName } from '../types';
 
@@ -46,7 +49,7 @@ interface Props {
   onClose: () => void;
   request?: IConsultationRequest;
   onStatusChange: (id: number, status: number) => void;
-  onSendInvoice: (id: number, amount: number) => void;
+  onSendInvoice: (id: number, amount: number, doctorId: number | null) => void;
   isUpdating: boolean;
   isSendingInvoice: boolean;
 }
@@ -64,13 +67,16 @@ export function ConsultationRequestDetailDialog({
 
   const [amount, setAmount] = useState('');
   const [amountError, setAmountError] = useState('');
+  const [doctorId, setDoctorId] = useState<number | null>(null);
+  const { data: doctors = [] } = useGetDoctors();
 
   useEffect(() => {
     if (open) {
       setAmount('');
       setAmountError('');
+      setDoctorId(request?.doctor?.id ?? null);
     }
-  }, [open]);
+  }, [open, request?.doctor?.id]);
 
   if (!request) return null;
 
@@ -81,7 +87,7 @@ export function ConsultationRequestDetailDialog({
       return;
     }
     setAmountError('');
-    onSendInvoice(request.id, parsed);
+    onSendInvoice(request.id, parsed, doctorId);
   };
 
   const statusName = getStatusName(request.status);
@@ -135,6 +141,16 @@ export function ConsultationRequestDetailDialog({
               <Typography variant="body2">
                 {request.category?.title_uz || '—'} &bull; {request.service?.title_uz || '—'}
               </Typography>
+            </Box>
+          )}
+
+          {/* Doctor: picked by the client or assigned with the invoice */}
+          {request.doctor && (
+            <Box>
+              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                {t('doctor')}
+              </Typography>
+              <Typography variant="body2">{request.doctor.fullname_uz}</Typography>
             </Box>
           )}
 
@@ -214,6 +230,15 @@ export function ConsultationRequestDetailDialog({
               <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                 {statusName === 'expired' ? t('resend_invoice') : t('send_invoice')}
               </Typography>
+              <Autocomplete
+                size="small"
+                options={doctors.filter((d) => d.is_active !== false)}
+                getOptionLabel={(d) => d.fullname_uz}
+                value={doctors.find((d) => d.id === doctorId) ?? null}
+                onChange={(_e, d) => setDoctorId(d?.id ?? null)}
+                renderInput={(params) => <TextField {...params} label={t('doctor')} />}
+                sx={{ mb: 1.5 }}
+              />
               <Stack direction="row" spacing={1.5} alignItems="flex-start">
                 <TextField
                   type="number"
