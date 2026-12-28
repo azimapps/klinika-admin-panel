@@ -67,6 +67,12 @@ export const consultationRequestTableColumns = ({
     valueGetter: (_value, row) => row.doctor?.fullname_uz || '—',
   },
   {
+    field: 'visit_at',
+    headerName: t('visit_at'),
+    width: 160,
+    renderCell: (params) => (params.row.visit_at ? fDateTime(params.row.visit_at) : '—'),
+  },
+  {
     field: 'status',
     headerName: t('status'),
     width: 150,

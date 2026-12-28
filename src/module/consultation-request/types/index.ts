@@ -37,6 +37,8 @@ export interface IConsultationRequest {
   status: ConsultationRequestStatusRaw;
   order_id: number | null;
   invoice: IInvoice | null;
+  accepted_at: string | null;
+  visit_at: string | null;
   created_at: string;
 }
 
@@ -60,6 +62,11 @@ export function getStatusName(status: ConsultationRequestStatusRaw): Consultatio
     return (obj.name || obj.value || obj.status || 'new') as ConsultationRequestStatusName;
   }
   return 'new';
+}
+
+export interface IVisit {
+  doctor_id: number;
+  visit_at: string; // ISO with timezone
 }
 
 export interface IConsultationRequestPagination {

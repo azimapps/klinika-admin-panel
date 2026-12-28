@@ -18,11 +18,12 @@ import { consultationRequestTableColumns } from './consultation-request-table-co
 import { ConsultationRequestDetailDialog } from './consultation-request-detail-dialog';
 import {
   useSendInvoice,
+  useUpdateVisit,
   useGetConsultationRequests,
   useUpdateConsultationRequestStatus,
 } from '../hooks';
 
-import type { IConsultationRequest } from '../types';
+import type { IVisit, IConsultationRequest } from '../types';
 
 // ----------------------------------------------------------------------
 
@@ -56,6 +57,7 @@ export function ConsultationRequestListView() {
   const { data, isLoading } = useGetConsultationRequests(queryParams);
   const { mutateAsync: updateStatus, isPending: isUpdating } = useUpdateConsultationRequestStatus();
   const { mutateAsync: sendInvoice, isPending: isSendingInvoice } = useSendInvoice();
+  const { mutateAsync: updateVisit, isPending: isSavingVisit } = useUpdateVisit();
 
   const [selectedRequest, setSelectedRequest] = useState<IConsultationRequest | undefined>(
     undefined
@@ -85,15 +87,27 @@ export function ConsultationRequestListView() {
   );
 
   const handleSendInvoice = useCallback(
-    async (id: number, amount: number, doctorId: number | null) => {
+    async (id: number, amount: number, visit: IVisit) => {
       try {
-        await sendInvoice({ id, amount, doctorId });
+        await sendInvoice({ id, amount, ...visit });
         handleCloseDetail();
       } catch (error) {
         console.error(error);
       }
     },
     [sendInvoice, handleCloseDetail]
+  );
+
+  const handleSaveVisit = useCallback(
+    async (id: number, visit: IVisit) => {
+      try {
+        await updateVisit({ id, ...visit });
+        handleCloseDetail();
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [updateVisit, handleCloseDetail]
   );
 
   const handleTabChange = useCallback((_: any, newValue: number) => {
@@ -155,8 +169,10 @@ export function ConsultationRequestListView() {
         request={selectedRequest}
         onStatusChange={handleStatusChange}
         onSendInvoice={handleSendInvoice}
+        onSaveVisit={handleSaveVisit}
         isUpdating={isUpdating}
         isSendingInvoice={isSendingInvoice}
+        isSavingVisit={isSavingVisit}
       />
     </DashboardContent>
   );

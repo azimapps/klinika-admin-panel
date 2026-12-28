@@ -164,5 +164,6 @@ export const endpoints = {
     details: (id: string) => `/admin/requests/${id}`,
     updateStatus: (id: string) => `/admin/requests/${id}/status`,
     invoice: (id: string) => `/admin/requests/${id}/invoice`,
+    visit: (id: string) => `/admin/requests/${id}/visit`,
   },
 };

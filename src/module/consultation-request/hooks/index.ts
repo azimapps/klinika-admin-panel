@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import axiosInstance, { endpoints } from 'src/lib/axios';
 
-import type { ISendInvoiceResponse, IConsultationRequestPagination } from '../types';
+import type { IVisit, ISendInvoiceResponse, IConsultationRequestPagination } from '../types';
 
 // ----------------------------------------------------------------------
 
@@ -77,10 +77,10 @@ export function useSendInvoice() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, amount, doctorId }: { id: number; amount: number; doctorId: number | null }) => {
+    mutationFn: async ({ id, amount, ...visit }: { id: number; amount: number } & IVisit) => {
       const res = await axiosInstance.post<ISendInvoiceResponse>(
         endpoints.consultationRequest.invoice(id.toString()),
-        { amount, doctor_id: doctorId }
+        { amount, ...visit }
       );
       return res.data;
     },
@@ -90,6 +90,31 @@ export function useSendInvoice() {
     },
     onError: (error: any) => {
       console.error('Send invoice error:', error);
+      const errorMessage = error?.response?.data?.detail || error?.message || 'Xatolik yuz berdi';
+      toast.error(errorMessage);
+    },
+  });
+}
+
+// ----------------------------------------------------------------------
+
+export function useUpdateVisit() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...visit }: { id: number } & IVisit) => {
+      const res = await axiosInstance.patch(
+        endpoints.consultationRequest.visit(id.toString()),
+        visit
+      );
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['consultation-requests'] });
+      toast.success('Shifokor va kelish vaqti saqlandi!');
+    },
+    onError: (error: any) => {
+      console.error('Update visit error:', error);
       const errorMessage = error?.response?.data?.detail || error?.message || 'Xatolik yuz berdi';
       toast.error(errorMessage);
     },

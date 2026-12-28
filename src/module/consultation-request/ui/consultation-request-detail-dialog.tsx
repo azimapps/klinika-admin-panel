@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
@@ -26,7 +27,7 @@ import { useGetDoctors } from 'src/module/doctor/hooks';
 
 import { getStatusName } from '../types';
 
-import type { IConsultationRequest, ConsultationRequestStatusName } from '../types';
+import type { IVisit, IConsultationRequest, ConsultationRequestStatusName } from '../types';
 
 // ----------------------------------------------------------------------
 
@@ -49,9 +50,11 @@ interface Props {
   onClose: () => void;
   request?: IConsultationRequest;
   onStatusChange: (id: number, status: number) => void;
-  onSendInvoice: (id: number, amount: number, doctorId: number | null) => void;
+  onSendInvoice: (id: number, amount: number, visit: IVisit) => void;
+  onSaveVisit: (id: number, visit: IVisit) => void;
   isUpdating: boolean;
   isSendingInvoice: boolean;
+  isSavingVisit: boolean;
 }
 
 export function ConsultationRequestDetailDialog({
@@ -60,14 +63,18 @@ export function ConsultationRequestDetailDialog({
   request,
   onStatusChange,
   onSendInvoice,
+  onSaveVisit,
   isUpdating,
   isSendingInvoice,
+  isSavingVisit,
 }: Props) {
   const { t } = useTranslate('consultation-request');
 
   const [amount, setAmount] = useState('');
   const [amountError, setAmountError] = useState('');
   const [doctorId, setDoctorId] = useState<number | null>(null);
+  const [visitAt, setVisitAt] = useState(''); // datetime-local value
+  const [visitError, setVisitError] = useState(false);
   const { data: doctors = [] } = useGetDoctors();
 
   useEffect(() => {
@@ -75,19 +82,36 @@ export function ConsultationRequestDetailDialog({
       setAmount('');
       setAmountError('');
       setDoctorId(request?.doctor?.id ?? null);
+      setVisitAt(request?.visit_at ? dayjs(request.visit_at).format('YYYY-MM-DDTHH:mm') : '');
+      setVisitError(false);
     }
-  }, [open, request?.doctor?.id]);
+  }, [open, request?.doctor?.id, request?.visit_at]);
 
   if (!request) return null;
 
+  // Both are shown to the client, so neither may be left empty
+  const getVisit = (): IVisit | null => {
+    if (!doctorId || !visitAt) {
+      setVisitError(true);
+      return null;
+    }
+    return { doctor_id: doctorId, visit_at: dayjs(visitAt).toISOString() };
+  };
+
+  const handleSaveVisit = () => {
+    const visit = getVisit();
+    if (visit) onSaveVisit(request.id, visit);
+  };
+
   const handleSendInvoice = () => {
+    const visit = getVisit();
     const parsed = Number(amount);
     if (!amount || parsed <= 0 || !Number.isInteger(parsed)) {
       setAmountError(t('amount_error'));
       return;
     }
     setAmountError('');
-    onSendInvoice(request.id, parsed, doctorId);
+    if (visit) onSendInvoice(request.id, parsed, visit);
   };
 
   const statusName = getStatusName(request.status);
@@ -100,6 +124,36 @@ export function ConsultationRequestDetailDialog({
     statusName === 'invoiced';
   const canReject = statusName === 'new' || statusName === 'reviewed';
   const canMarkReviewed = statusName === 'new';
+
+  const visitFields = (
+    <Stack spacing={1.5} sx={{ mb: 1.5 }}>
+      <Autocomplete
+        size="small"
+        options={doctors.filter((d) => d.is_active !== false || d.id === doctorId)}
+        getOptionLabel={(d) => d.fullname_uz}
+        value={doctors.find((d) => d.id === doctorId) ?? null}
+        onChange={(_e, d) => setDoctorId(d?.id ?? null)}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label={t('doctor')}
+            error={visitError && !doctorId}
+            helperText={visitError && !doctorId ? t('doctor_error') : ''}
+          />
+        )}
+      />
+      <TextField
+        size="small"
+        type="datetime-local"
+        label={t('visit_at')}
+        value={visitAt}
+        onChange={(e) => setVisitAt(e.target.value)}
+        error={visitError && !visitAt}
+        helperText={visitError && !visitAt ? t('visit_at_error') : ''}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
+    </Stack>
+  );
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
@@ -230,15 +284,7 @@ export function ConsultationRequestDetailDialog({
               <Typography variant="subtitle2" color="text.secondary" gutterBottom>
                 {statusName === 'expired' ? t('resend_invoice') : t('send_invoice')}
               </Typography>
-              <Autocomplete
-                size="small"
-                options={doctors.filter((d) => d.is_active !== false)}
-                getOptionLabel={(d) => d.fullname_uz}
-                value={doctors.find((d) => d.id === doctorId) ?? null}
-                onChange={(_e, d) => setDoctorId(d?.id ?? null)}
-                renderInput={(params) => <TextField {...params} label={t('doctor')} />}
-                sx={{ mb: 1.5 }}
-              />
+              {visitFields}
               <Stack direction="row" spacing={1.5} alignItems="flex-start">
                 <TextField
                   type="number"
@@ -268,6 +314,28 @@ export function ConsultationRequestDetailDialog({
                   {t('send')}
                 </LoadingButton>
               </Stack>
+            </Box>
+          )}
+
+          {/* Paid: the doctor and time can still be set or moved */}
+          {statusName === 'accepted' && (
+            <Box>
+              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                {t('visit')}
+              </Typography>
+              {visitFields}
+              <LoadingButton variant="contained" loading={isSavingVisit} onClick={handleSaveVisit}>
+                {t('save')}
+              </LoadingButton>
+            </Box>
+          )}
+
+          {request.accepted_at && (
+            <Box>
+              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                {t('accepted_at')}
+              </Typography>
+              <Typography variant="body2">{fDateTime(request.accepted_at)}</Typography>
             </Box>
           )}
 

@@ -49,5 +49,11 @@
     "expired_notice": "To'lov muddati o'tgan. Yangi hisob-faktura yuborishingiz mumkin.",
     "accepted_notice": "Mijoz to'lovni amalga oshirdi. So'rov qabul qilindi.",
     "invoiced_notice": "Hisob-faktura yuborildi. Mijoz to'lovni amalga oshirishini kutmoqdamiz (30 daqiqa).",
-    "doctor": "Shifokor"
+    "doctor": "Shifokor",
+    "visit_at": "Kelish vaqti",
+    "visit_at_error": "Kelish vaqtini kiriting",
+    "doctor_error": "Shifokorni tanlang",
+    "visit": "Shifokor va kelish vaqti",
+    "accepted_at": "Qabul qilingan vaqt",
+    "save": "Saqlash"
 }
