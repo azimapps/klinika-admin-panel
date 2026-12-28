@@ -33,27 +33,27 @@ export default defineConfig({
     host: true,
     proxy: {
       '/admin': {
-        target: process.env.API_PROXY_TARGET || 'https://api.rentoni.uz',
+        target: process.env.API_PROXY_TARGET || 'https://api.home-med.uz',
         changeOrigin: true,
         secure: false,
       },
       '/users': {
-        target: process.env.API_PROXY_TARGET || 'https://api.rentoni.uz',
+        target: process.env.API_PROXY_TARGET || 'https://api.home-med.uz',
         changeOrigin: true,
         secure: false,
       },
       '/api': {
-        target: process.env.API_PROXY_TARGET || 'https://api.rentoni.uz',
+        target: process.env.API_PROXY_TARGET || 'https://api.home-med.uz',
         changeOrigin: true,
         secure: false,
       },
       '/advantages': {
-        target: process.env.API_PROXY_TARGET || 'https://api.rentoni.uz',
+        target: process.env.API_PROXY_TARGET || 'https://api.home-med.uz',
         changeOrigin: true,
         secure: false,
       },
       '/founders': {
-        target: process.env.API_PROXY_TARGET || 'https://api.rentoni.uz',
+        target: process.env.API_PROXY_TARGET || 'https://api.home-med.uz',
         changeOrigin: true,
         secure: false,
       },
